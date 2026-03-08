@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import DashboardLayout from "@/layouts/DashboardLayout";
 import { Badge } from "@/components/ui/badge";
-import { Users, Mail, Shield, User } from "lucide-react";
+import { Users, Mail, Shield, User, ChevronRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 
@@ -16,6 +17,7 @@ interface Profile {
 
 const Employees = () => {
   const { user, isAdmin } = useAuth();
+  const navigate = useNavigate();
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -52,7 +54,7 @@ const Employees = () => {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {profiles.map((emp) => (
-            <div key={emp.id} className="stat-card flex items-start gap-4">
+            <div key={emp.id} onClick={() => navigate(`/employees/${emp.id}`)} className="stat-card flex items-start gap-4 cursor-pointer hover:ring-2 hover:ring-primary/20 transition-all">
               <div className="w-11 h-11 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
                 {emp.id === user?.id ? (
                   <User className="w-5 h-5 text-primary" />
@@ -80,6 +82,7 @@ const Employees = () => {
                     <span className="truncate">{emp.email}</span>
                   </div>
                 )}
+                <ChevronRight className="w-4 h-4 text-muted-foreground/40 ml-auto flex-shrink-0" />
               </div>
             </div>
           ))}
