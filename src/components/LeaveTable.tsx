@@ -27,6 +27,21 @@ const LeaveTable = () => {
   const { isAdmin } = useAuth();
   const [records, setRecords] = useState<LeaveRecord[]>([]);
   const [loading, setLoading] = useState(true);
+  const [updating, setUpdating] = useState<string | null>(null);
+
+  const handleStatusChange = async (id: string, status: "approved" | "rejected") => {
+    setUpdating(id);
+    const { error } = await supabase
+      .from("leave_requests")
+      .update({ status })
+      .eq("id", id);
+    setUpdating(null);
+    if (error) {
+      toast.error("Failed to update status");
+    } else {
+      toast.success(`Leave request ${status}`);
+    }
+  };
 
   useEffect(() => {
     const fetchLeaves = async () => {
