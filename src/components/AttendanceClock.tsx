@@ -1,24 +1,86 @@
 import { useState, useEffect } from "react";
 import { Clock, LogIn, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+import { toast } from "sonner";
 
 const AttendanceClock = () => {
+  const { user } = useAuth();
   const [currentTime, setCurrentTime] = useState(new Date());
   const [checkedIn, setCheckedIn] = useState(false);
   const [checkInTime, setCheckInTime] = useState<Date | null>(null);
+  const [attendanceId, setAttendanceId] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const timer = setInterval(() => setCurrentTime(new Date()), 1000);
     return () => clearInterval(timer);
   }, []);
 
-  const handleToggle = () => {
+  // Check if already checked in today
+  useEffect(() => {
+    if (!user) return;
+    const checkToday = async () => {
+      const today = new Date().toISOString().split("T")[0];
+      const { data } = await supabase
+        .from("attendance")
+        .select("id, check_in, check_out")
+        .eq("user_id", user.id)
+        .eq("date", today)
+        .maybeSingle();
+
+      if (data && data.check_in && !data.check_out) {
+        setCheckedIn(true);
+        setCheckInTime(new Date(data.check_in));
+        setAttendanceId(data.id);
+      }
+      setLoading(false);
+    };
+    checkToday();
+  }, [user]);
+
+  const handleToggle = async () => {
+    if (!user) return;
+
     if (!checkedIn) {
-      setCheckInTime(new Date());
+      // Check in
+      const now = new Date();
+      const { data, error } = await supabase
+        .from("attendance")
+        .insert({
+          user_id: user.id,
+          date: now.toISOString().split("T")[0],
+          check_in: now.toISOString(),
+          status: "present",
+        })
+        .select("id")
+        .single();
+
+      if (error) {
+        toast.error("Failed to check in");
+        return;
+      }
+      setCheckInTime(now);
       setCheckedIn(true);
+      setAttendanceId(data.id);
+      toast.success("Checked in successfully!");
     } else {
+      // Check out
+      if (!attendanceId) return;
+      const { error } = await supabase
+        .from("attendance")
+        .update({ check_out: new Date().toISOString() })
+        .eq("id", attendanceId);
+
+      if (error) {
+        toast.error("Failed to check out");
+        return;
+      }
       setCheckedIn(false);
       setCheckInTime(null);
+      setAttendanceId(null);
+      toast.success("Checked out successfully!");
     }
   };
 
@@ -36,6 +98,14 @@ const AttendanceClock = () => {
     const s = String(diff % 60).padStart(2, "0");
     return `${h}:${m}:${s}`;
   };
+
+  if (loading) {
+    return (
+      <div className="stat-card flex justify-center py-8">
+        <div className="animate-spin w-6 h-6 border-4 border-primary border-t-transparent rounded-full" />
+      </div>
+    );
+  }
 
   return (
     <div className="stat-card text-center space-y-4">
