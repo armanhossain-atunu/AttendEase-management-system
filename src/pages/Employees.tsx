@@ -14,6 +14,7 @@ interface Profile {
   department: string | null;
   role: string | null;
   avatar_url: string | null;
+  employee_id: string | null;
 }
 
 const Employees = () => {
