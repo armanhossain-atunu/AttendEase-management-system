@@ -89,9 +89,9 @@ const LeaveTable = () => {
                 <th className="text-left px-3 py-2.5 font-medium text-muted-foreground">Type</th>
                 <th className="text-left px-3 py-2.5 font-medium text-muted-foreground">Duration</th>
                 <th className="text-center px-3 py-2.5 font-medium text-muted-foreground">Days</th>
-                {isAdmin && <th className="text-center px-5 py-2.5 font-medium text-muted-foreground">Status</th>}
-                {!isAdmin && <th className="text-center px-5 py-2.5 font-medium text-muted-foreground">Status</th>}
+                <th className="text-center px-5 py-2.5 font-medium text-muted-foreground">Status</th>
                 {isAdmin && <th className="text-center px-5 py-2.5 font-medium text-muted-foreground">Actions</th>}
+              </tr>
             </thead>
             <tbody>
               {records.map((record) => (
@@ -111,6 +111,34 @@ const LeaveTable = () => {
                       {record.status}
                     </Badge>
                   </td>
+                  {isAdmin && (
+                    <td className="px-5 py-3 text-center">
+                      {record.status === "pending" ? (
+                        <div className="flex items-center justify-center gap-1">
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="h-7 w-7 p-0 text-success hover:bg-success/10"
+                            disabled={updating === record.id}
+                            onClick={() => handleStatusChange(record.id, "approved")}
+                          >
+                            <Check className="w-4 h-4" />
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="h-7 w-7 p-0 text-destructive hover:bg-destructive/10"
+                            disabled={updating === record.id}
+                            onClick={() => handleStatusChange(record.id, "rejected")}
+                          >
+                            <X className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      ) : (
+                        <span className="text-xs text-muted-foreground">—</span>
+                      )}
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>
