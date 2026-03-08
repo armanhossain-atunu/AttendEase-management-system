@@ -10,6 +10,7 @@ import {
   ChevronLeft,
   ChevronRight,
   LogOut,
+  UserCircle,
 } from "lucide-react";
 
 const navItems = [
