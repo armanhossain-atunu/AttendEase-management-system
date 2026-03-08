@@ -1,48 +1,96 @@
+import { useEffect, useState } from "react";
 import DashboardLayout from "@/layouts/DashboardLayout";
 import { Badge } from "@/components/ui/badge";
-import { Users, Mail, Phone } from "lucide-react";
+import { Users, Mail, Shield, User } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
 
-const employees = [
-  { id: 1, name: "Sarah Johnson", role: "Frontend Developer", dept: "Engineering", email: "sarah@company.com", status: "active" },
-  { id: 2, name: "Mike Chen", role: "Product Manager", dept: "Product", email: "mike@company.com", status: "active" },
-  { id: 3, name: "Emily Davis", role: "UX Designer", dept: "Design", email: "emily@company.com", status: "on-leave" },
-  { id: 4, name: "John Smith", role: "Backend Developer", dept: "Engineering", email: "john@company.com", status: "active" },
-  { id: 5, name: "Lisa Wang", role: "HR Manager", dept: "Human Resources", email: "lisa@company.com", status: "active" },
-  { id: 6, name: "Tom Brown", role: "DevOps Engineer", dept: "Engineering", email: "tom@company.com", status: "active" },
-];
+interface Profile {
+  id: string;
+  full_name: string | null;
+  email: string | null;
+  department: string | null;
+  role: string | null;
+  avatar_url: string | null;
+}
 
 const Employees = () => {
+  const { user, isAdmin } = useAuth();
+  const [profiles, setProfiles] = useState<Profile[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchProfiles = async () => {
+      setLoading(true);
+      // RLS handles access: admins see all, users see own profile
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("id, full_name, email, department, role, avatar_url")
+        .order("created_at", { ascending: false });
+
+      if (!error && data) {
+        setProfiles(data);
+      }
+      setLoading(false);
+    };
+    fetchProfiles();
+  }, []);
+
   return (
-    <DashboardLayout title="Employees" subtitle="Manage your team members.">
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-        {employees.map((emp) => (
-          <div key={emp.id} className="stat-card flex items-start gap-4">
-            <div className="w-11 h-11 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-              <Users className="w-5 h-5 text-primary" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2 mb-0.5">
-                <h4 className="font-semibold text-card-foreground text-sm truncate">{emp.name}</h4>
-                <Badge
-                  variant="outline"
-                  className={`text-[10px] ${
-                    emp.status === "active"
-                      ? "bg-success/10 text-success border-success/20"
-                      : "bg-warning/10 text-warning border-warning/20"
-                  }`}
-                >
-                  {emp.status}
-                </Badge>
+    <DashboardLayout
+      title="Employees"
+      subtitle={isAdmin ? "View and manage all team members." : "Your profile information."}
+    >
+      {loading ? (
+        <div className="flex items-center justify-center py-20">
+          <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full" />
+        </div>
+      ) : profiles.length === 0 ? (
+        <div className="text-center py-20 text-muted-foreground">
+          No employees found.
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          {profiles.map((emp) => (
+            <div key={emp.id} className="stat-card flex items-start gap-4">
+              <div className="w-11 h-11 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                {emp.id === user?.id ? (
+                  <User className="w-5 h-5 text-primary" />
+                ) : (
+                  <Users className="w-5 h-5 text-primary" />
+                )}
               </div>
-              <p className="text-xs text-muted-foreground">{emp.role} · {emp.dept}</p>
-              <div className="flex items-center gap-1 mt-1.5 text-xs text-muted-foreground">
-                <Mail className="w-3 h-3" />
-                <span className="truncate">{emp.email}</span>
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2 mb-0.5">
+                  <h4 className="font-semibold text-card-foreground text-sm truncate">
+                    {emp.full_name || "Unnamed"}
+                  </h4>
+                  {emp.id === user?.id && (
+                    <Badge variant="outline" className="text-[10px] bg-primary/10 text-primary border-primary/20">
+                      You
+                    </Badge>
+                  )}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  {emp.role || "Employee"}{emp.department ? ` · ${emp.department}` : ""}
+                </p>
+                {emp.email && (
+                  <div className="flex items-center gap-1 mt-1.5 text-xs text-muted-foreground">
+                    <Mail className="w-3 h-3" />
+                    <span className="truncate">{emp.email}</span>
+                  </div>
+                )}
               </div>
             </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
+
+      {isAdmin && (
+        <p className="text-xs text-muted-foreground mt-4 flex items-center gap-1">
+          <Shield className="w-3 h-3" /> Showing all {profiles.length} employee(s) — Admin view
+        </p>
+      )}
     </DashboardLayout>
   );
 };
