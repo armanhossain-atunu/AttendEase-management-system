@@ -1,7 +1,10 @@
 import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { Check, X } from "lucide-react";
+import { toast } from "sonner";
 
 interface LeaveRecord {
   id: string;
@@ -24,6 +27,21 @@ const LeaveTable = () => {
   const { isAdmin } = useAuth();
   const [records, setRecords] = useState<LeaveRecord[]>([]);
   const [loading, setLoading] = useState(true);
+  const [updating, setUpdating] = useState<string | null>(null);
+
+  const handleStatusChange = async (id: string, status: "approved" | "rejected") => {
+    setUpdating(id);
+    const { error } = await supabase
+      .from("leave_requests")
+      .update({ status })
+      .eq("id", id);
+    setUpdating(null);
+    if (error) {
+      toast.error("Failed to update status");
+    } else {
+      toast.success(`Leave request ${status}`);
+    }
+  };
 
   useEffect(() => {
     const fetchLeaves = async () => {
@@ -72,6 +90,7 @@ const LeaveTable = () => {
                 <th className="text-left px-3 py-2.5 font-medium text-muted-foreground">Duration</th>
                 <th className="text-center px-3 py-2.5 font-medium text-muted-foreground">Days</th>
                 <th className="text-center px-5 py-2.5 font-medium text-muted-foreground">Status</th>
+                {isAdmin && <th className="text-center px-5 py-2.5 font-medium text-muted-foreground">Actions</th>}
               </tr>
             </thead>
             <tbody>
@@ -92,6 +111,34 @@ const LeaveTable = () => {
                       {record.status}
                     </Badge>
                   </td>
+                  {isAdmin && (
+                    <td className="px-5 py-3 text-center">
+                      {record.status === "pending" ? (
+                        <div className="flex items-center justify-center gap-1">
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="h-7 w-7 p-0 text-success hover:bg-success/10"
+                            disabled={updating === record.id}
+                            onClick={() => handleStatusChange(record.id, "approved")}
+                          >
+                            <Check className="w-4 h-4" />
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="h-7 w-7 p-0 text-destructive hover:bg-destructive/10"
+                            disabled={updating === record.id}
+                            onClick={() => handleStatusChange(record.id, "rejected")}
+                          >
+                            <X className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      ) : (
+                        <span className="text-xs text-muted-foreground">—</span>
+                      )}
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>
