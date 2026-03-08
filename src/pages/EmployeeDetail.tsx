@@ -119,7 +119,7 @@ const EmployeeDetail = () => {
     const { data: urlData } = supabase.storage.from("id-photos").getPublicUrl(path);
     const publicUrl = urlData.publicUrl + `?t=${Date.now()}`;
 
-    await supabase.from("profiles").update({ id_photo_url: publicUrl }).eq("id", id);
+    await supabase.from("profiles").update({ id_photo_url: publicUrl } as any).eq("id", id);
     setProfile((prev) => prev ? { ...prev, id_photo_url: publicUrl } : prev);
     toast.success("ID photo uploaded");
     setUploading(false);
@@ -131,7 +131,9 @@ const EmployeeDetail = () => {
       education: editForm.education || null,
       contact_number: editForm.contact_number || null,
       salary: editForm.salary ? parseFloat(editForm.salary) : null,
-    }).eq("id", id);
+    } as any).eq("id", id);
+    
+    console.log("Profile update result:", { error, id });
 
     if (error) {
       toast.error("Failed to update profile");
