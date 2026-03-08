@@ -13,11 +13,11 @@ import {
 } from "lucide-react";
 
 const navItems = [
-  { icon: LayoutDashboard, label: "Dashboard", path: "/" },
-  { icon: Clock, label: "Attendance", path: "/attendance" },
-  { icon: CalendarDays, label: "Leave Management", path: "/leave" },
-  { icon: Users, label: "Employees", path: "/employees" },
-  { icon: Settings, label: "Settings", path: "/settings" },
+  { icon: LayoutDashboard, label: "Dashboard", path: "/", adminOnly: false },
+  { icon: Clock, label: "Attendance", path: "/attendance", adminOnly: false },
+  { icon: CalendarDays, label: "Leave Management", path: "/leave", adminOnly: false },
+  { icon: Users, label: "Employees", path: "/employees", adminOnly: true },
+  { icon: Settings, label: "Settings", path: "/settings", adminOnly: true },
 ];
 
 const Sidebar = () => {
