@@ -76,7 +76,8 @@ const Employees = () => {
                   )}
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  {emp.role || "Employee"}{emp.department ? ` · ${emp.department}` : ""}
+                  <span className="font-mono text-primary/70">{emp.employee_id || "—"}</span>
+                  {" · "}{emp.role || "Employee"}{emp.department ? ` · ${emp.department}` : ""}
                 </p>
                 {emp.email && (
                   <div className="flex items-center gap-1 mt-1.5 text-xs text-muted-foreground">
