@@ -74,8 +74,9 @@ const LeaveTable = () => {
                 <th className="text-left px-3 py-2.5 font-medium text-muted-foreground">Type</th>
                 <th className="text-left px-3 py-2.5 font-medium text-muted-foreground">Duration</th>
                 <th className="text-center px-3 py-2.5 font-medium text-muted-foreground">Days</th>
-                <th className="text-center px-5 py-2.5 font-medium text-muted-foreground">Status</th>
-              </tr>
+                {isAdmin && <th className="text-center px-5 py-2.5 font-medium text-muted-foreground">Status</th>}
+                {!isAdmin && <th className="text-center px-5 py-2.5 font-medium text-muted-foreground">Status</th>}
+                {isAdmin && <th className="text-center px-5 py-2.5 font-medium text-muted-foreground">Actions</th>}
             </thead>
             <tbody>
               {records.map((record) => (
