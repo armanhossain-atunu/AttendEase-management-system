@@ -1,7 +1,10 @@
 import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { Check, X } from "lucide-react";
+import { toast } from "sonner";
 
 interface LeaveRecord {
   id: string;
