@@ -104,6 +104,7 @@ export type Database = {
           department: string | null
           education: string | null
           email: string | null
+          employee_id: string | null
           full_name: string | null
           id: string
           id_photo_url: string | null
@@ -118,6 +119,7 @@ export type Database = {
           department?: string | null
           education?: string | null
           email?: string | null
+          employee_id?: string | null
           full_name?: string | null
           id: string
           id_photo_url?: string | null
@@ -132,6 +134,7 @@ export type Database = {
           department?: string | null
           education?: string | null
           email?: string | null
+          employee_id?: string | null
           full_name?: string | null
           id?: string
           id_photo_url?: string | null
