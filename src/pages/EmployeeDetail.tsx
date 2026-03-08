@@ -214,7 +214,7 @@ const EmployeeDetail = () => {
           {/* Info */}
           <div className="flex-1 space-y-3">
             <div className="flex items-center gap-3 flex-wrap">
-              <h2 className="text-xl font-bold text-card-foreground">{profile.full_name || "Unnamed"}</h2>
+              <h2 className="text-xl font-bold text-card-foreground">{capitalize(profile.full_name || "Unnamed")}</h2>
               <Badge variant="outline" className="text-xs bg-primary/10 text-primary border-primary/20">
                 {profile.role || "Employee"}
               </Badge>
