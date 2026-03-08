@@ -52,6 +52,11 @@ const statusStyles: Record<string, string> = {
   absent: "bg-destructive/10 text-destructive border-destructive/20",
 };
 
+const capitalize = (str: string) =>
+  str.replace(/\b\w/g, (c) => c.toUpperCase());
+
+const roleOptions = ["Employee", "Manager", "HR", "Developer", "Designer", "Accountant"];
+
 const EmployeeDetail = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -63,6 +68,9 @@ const EmployeeDetail = () => {
   const [uploading, setUploading] = useState(false);
   const [editing, setEditing] = useState(false);
   const [editForm, setEditForm] = useState({
+    full_name: "",
+    role: "",
+    department: "",
     education: "",
     contact_number: "",
     salary: "",
@@ -88,6 +96,9 @@ const EmployeeDetail = () => {
       const p = profileRes.data as Profile;
       setProfile(p);
       setEditForm({
+        full_name: p.full_name || "",
+        role: p.role || "",
+        department: p.department || "",
         education: p.education || "",
         contact_number: p.contact_number || "",
         salary: p.salary?.toString() || "",
@@ -127,24 +138,25 @@ const EmployeeDetail = () => {
 
   const handleSaveProfile = async () => {
     if (!id) return;
-    const { error } = await supabase.from("profiles").update({
+    const capitalizedName = capitalize(editForm.full_name.trim());
+    const updateData: Record<string, any> = {
       education: editForm.education || null,
       contact_number: editForm.contact_number || null,
-      salary: editForm.salary ? parseFloat(editForm.salary) : null,
-    } as any).eq("id", id);
-    
-    console.log("Profile update result:", { error, id });
+    };
+    if (isAdmin) {
+      updateData.full_name = capitalizedName || null;
+      updateData.role = editForm.role || null;
+      updateData.department = editForm.department || null;
+      updateData.salary = editForm.salary ? parseFloat(editForm.salary) : null;
+    }
+    const { error } = await supabase.from("profiles").update(updateData as any).eq("id", id);
 
     if (error) {
       toast.error("Failed to update profile");
+      console.error("Profile update error:", error);
     } else {
       toast.success("Profile updated");
-      setProfile((prev) => prev ? {
-        ...prev,
-        education: editForm.education || null,
-        contact_number: editForm.contact_number || null,
-        salary: editForm.salary ? parseFloat(editForm.salary) : null,
-      } : prev);
+      setProfile((prev) => prev ? { ...prev, ...updateData, full_name: capitalizedName || prev.full_name } : prev);
       setEditing(false);
     }
   };
@@ -202,7 +214,7 @@ const EmployeeDetail = () => {
           {/* Info */}
           <div className="flex-1 space-y-3">
             <div className="flex items-center gap-3 flex-wrap">
-              <h2 className="text-xl font-bold text-card-foreground">{profile.full_name || "Unnamed"}</h2>
+              <h2 className="text-xl font-bold text-card-foreground">{capitalize(profile.full_name || "Unnamed")}</h2>
               <Badge variant="outline" className="text-xs bg-primary/10 text-primary border-primary/20">
                 {profile.role || "Employee"}
               </Badge>
@@ -239,6 +251,40 @@ const EmployeeDetail = () => {
 
             {editing && (
               <div className="mt-3 space-y-3 p-4 rounded-lg bg-muted/50 border border-border">
+                {isAdmin && (
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div className="space-y-1">
+                      <Label className="text-xs">Full Name</Label>
+                      <Input
+                        value={editForm.full_name}
+                        onChange={(e) => setEditForm({ ...editForm, full_name: e.target.value })}
+                        onBlur={(e) => setEditForm({ ...editForm, full_name: capitalize(e.target.value.trim()) })}
+                        placeholder="Employee name"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-xs">Role</Label>
+                      <select
+                        value={editForm.role}
+                        onChange={(e) => setEditForm({ ...editForm, role: e.target.value })}
+                        className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring"
+                      >
+                        <option value="">Select role...</option>
+                        {roleOptions.map((r) => (
+                          <option key={r} value={r}>{r}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-xs">Department</Label>
+                      <Input
+                        value={editForm.department}
+                        onChange={(e) => setEditForm({ ...editForm, department: e.target.value })}
+                        placeholder="e.g. Engineering"
+                      />
+                    </div>
+                  </div>
+                )}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="space-y-1">
                     <Label className="text-xs">Education</Label>
