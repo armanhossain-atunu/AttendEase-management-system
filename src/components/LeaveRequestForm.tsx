@@ -5,21 +5,51 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { CalendarPlus } from "lucide-react";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
 
 const leaveTypes = ["Sick Leave", "Casual Leave", "Annual Leave", "Emergency Leave"];
 
 const LeaveRequestForm = () => {
+  const { user } = useAuth();
   const [leaveType, setLeaveType] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [reason, setReason] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!leaveType || !startDate || !endDate || !reason) {
       toast.error("Please fill in all fields");
       return;
     }
+    if (!user) {
+      toast.error("You must be logged in");
+      return;
+    }
+
+    const start = new Date(startDate);
+    const end = new Date(endDate);
+    const days = Math.max(1, Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) + 1);
+
+    setSubmitting(true);
+    const { error } = await supabase.from("leave_requests").insert({
+      user_id: user.id,
+      leave_type: leaveType,
+      start_date: startDate,
+      end_date: endDate,
+      days,
+      reason,
+      status: "pending",
+    });
+    setSubmitting(false);
+
+    if (error) {
+      toast.error("Failed to submit leave request");
+      return;
+    }
+
     toast.success("Leave request submitted successfully!");
     setLeaveType("");
     setStartDate("");
@@ -69,8 +99,8 @@ const LeaveRequestForm = () => {
         />
       </div>
 
-      <Button type="submit" className="w-full bg-primary text-primary-foreground hover:bg-primary/90">
-        Submit Request
+      <Button type="submit" disabled={submitting} className="w-full bg-primary text-primary-foreground hover:bg-primary/90">
+        {submitting ? "Submitting..." : "Submit Request"}
       </Button>
     </form>
   );
