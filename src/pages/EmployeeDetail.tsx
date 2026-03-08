@@ -52,6 +52,11 @@ const statusStyles: Record<string, string> = {
   absent: "bg-destructive/10 text-destructive border-destructive/20",
 };
 
+const capitalize = (str: string) =>
+  str.replace(/\b\w/g, (c) => c.toUpperCase());
+
+const roleOptions = ["Employee", "Manager", "HR", "Developer", "Designer", "Accountant"];
+
 const EmployeeDetail = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
