@@ -63,6 +63,9 @@ const EmployeeDetail = () => {
   const [uploading, setUploading] = useState(false);
   const [editing, setEditing] = useState(false);
   const [editForm, setEditForm] = useState({
+    full_name: "",
+    role: "",
+    department: "",
     education: "",
     contact_number: "",
     salary: "",
