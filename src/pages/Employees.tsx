@@ -14,6 +14,7 @@ interface Profile {
   department: string | null;
   role: string | null;
   avatar_url: string | null;
+  employee_id: string | null;
 }
 
 const Employees = () => {
@@ -28,7 +29,7 @@ const Employees = () => {
       // RLS handles access: admins see all, users see own profile
       const { data, error } = await supabase
         .from("profiles")
-        .select("id, full_name, email, department, role, avatar_url")
+        .select("id, full_name, email, department, role, avatar_url, employee_id")
         .order("created_at", { ascending: false });
 
       if (!error && data) {
@@ -75,7 +76,8 @@ const Employees = () => {
                   )}
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  {emp.role || "Employee"}{emp.department ? ` · ${emp.department}` : ""}
+                  <span className="font-mono text-primary/70">{emp.employee_id || "—"}</span>
+                  {" · "}{emp.role || "Employee"}{emp.department ? ` · ${emp.department}` : ""}
                 </p>
                 {emp.email && (
                   <div className="flex items-center gap-1 mt-1.5 text-xs text-muted-foreground">

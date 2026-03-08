@@ -25,6 +25,7 @@ interface Profile {
   contact_number: string | null;
   salary: number | null;
   id_photo_url: string | null;
+  employee_id: string | null;
 }
 
 interface AttendanceRecord {
@@ -215,6 +216,9 @@ const EmployeeDetail = () => {
           <div className="flex-1 space-y-3">
             <div className="flex items-center gap-3 flex-wrap">
               <h2 className="text-xl font-bold text-card-foreground">{capitalize(profile.full_name || "Unnamed")}</h2>
+              <Badge variant="outline" className="text-xs font-mono bg-muted text-muted-foreground">
+                {profile.employee_id || "—"}
+              </Badge>
               <Badge variant="outline" className="text-xs bg-primary/10 text-primary border-primary/20">
                 {profile.role || "Employee"}
               </Badge>
