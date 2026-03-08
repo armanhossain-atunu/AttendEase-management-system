@@ -83,6 +83,7 @@ const Employees = () => {
                     <span className="truncate">{emp.email}</span>
                   </div>
                 )}
+                <ChevronRight className="w-4 h-4 text-muted-foreground/40 ml-auto flex-shrink-0" />
               </div>
             </div>
           ))}
