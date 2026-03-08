@@ -29,7 +29,7 @@ const Employees = () => {
       // RLS handles access: admins see all, users see own profile
       const { data, error } = await supabase
         .from("profiles")
-        .select("id, full_name, email, department, role, avatar_url")
+        .select("id, full_name, email, department, role, avatar_url, employee_id")
         .order("created_at", { ascending: false });
 
       if (!error && data) {
