@@ -55,7 +55,7 @@ const statusStyles: Record<string, string> = {
 const capitalize = (str: string) =>
   str.replace(/\b\w/g, (c) => c.toUpperCase());
 
-const roleOptions = ["Employee", "Manager", "HR", "Developer", "Designer", "Accountant"];
+
 
 const EmployeeDetail = () => {
   const { id } = useParams<{ id: string }>();
