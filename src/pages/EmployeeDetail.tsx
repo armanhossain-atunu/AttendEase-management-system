@@ -138,24 +138,25 @@ const EmployeeDetail = () => {
 
   const handleSaveProfile = async () => {
     if (!id) return;
-    const { error } = await supabase.from("profiles").update({
+    const capitalizedName = capitalize(editForm.full_name.trim());
+    const updateData: Record<string, any> = {
       education: editForm.education || null,
       contact_number: editForm.contact_number || null,
-      salary: editForm.salary ? parseFloat(editForm.salary) : null,
-    } as any).eq("id", id);
-    
-    console.log("Profile update result:", { error, id });
+    };
+    if (isAdmin) {
+      updateData.full_name = capitalizedName || null;
+      updateData.role = editForm.role || null;
+      updateData.department = editForm.department || null;
+      updateData.salary = editForm.salary ? parseFloat(editForm.salary) : null;
+    }
+    const { error } = await supabase.from("profiles").update(updateData as any).eq("id", id);
 
     if (error) {
       toast.error("Failed to update profile");
+      console.error("Profile update error:", error);
     } else {
       toast.success("Profile updated");
-      setProfile((prev) => prev ? {
-        ...prev,
-        education: editForm.education || null,
-        contact_number: editForm.contact_number || null,
-        salary: editForm.salary ? parseFloat(editForm.salary) : null,
-      } : prev);
+      setProfile((prev) => prev ? { ...prev, ...updateData, full_name: capitalizedName || prev.full_name } : prev);
       setEditing(false);
     }
   };
