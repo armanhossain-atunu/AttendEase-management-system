@@ -264,16 +264,11 @@ const EmployeeDetail = () => {
                     </div>
                     <div className="space-y-1">
                       <Label className="text-xs">Role</Label>
-                      <select
+                      <Input
                         value={editForm.role}
                         onChange={(e) => setEditForm({ ...editForm, role: e.target.value })}
-                        className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring"
-                      >
-                        <option value="">Select role...</option>
-                        {roleOptions.map((r) => (
-                          <option key={r} value={r}>{r}</option>
-                        ))}
-                      </select>
+                        placeholder="e.g. Ortho, Manager, HR"
+                      />
                     </div>
                     <div className="space-y-1">
                       <Label className="text-xs">Department</Label>
