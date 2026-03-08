@@ -17,6 +17,8 @@ interface Profile {
 
 const Employees = () => {
   const { user, isAdmin } = useAuth();
+  const navigate = useNavigate();
+  const [profiles, setProfiles] = useState<Profile[]>([]);
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [loading, setLoading] = useState(true);
 
