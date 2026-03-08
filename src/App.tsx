@@ -10,6 +10,7 @@ import Attendance from "./pages/Attendance";
 import Leave from "./pages/Leave";
 import Employees from "./pages/Employees";
 import EmployeeDetail from "./pages/EmployeeDetail";
+import MyProfile from "./pages/MyProfile";
 import Auth from "./pages/Auth";
 import NotFound from "./pages/NotFound";
 
