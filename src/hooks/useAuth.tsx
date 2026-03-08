@@ -61,7 +61,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   const signOut = async () => {
-    await supabase.auth.signOut();
+    await supabase.auth.signOut({ scope: 'local' });
+    setUser(null);
+    setSession(null);
+    setIsAdmin(false);
   };
 
   return (
