@@ -25,6 +25,7 @@ interface Profile {
   contact_number: string | null;
   salary: number | null;
   id_photo_url: string | null;
+  employee_id: string | null;
 }
 
 interface AttendanceRecord {
