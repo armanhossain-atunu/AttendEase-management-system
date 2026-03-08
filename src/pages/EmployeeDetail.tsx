@@ -91,6 +91,9 @@ const EmployeeDetail = () => {
       const p = profileRes.data as Profile;
       setProfile(p);
       setEditForm({
+        full_name: p.full_name || "",
+        role: p.role || "",
+        department: p.department || "",
         education: p.education || "",
         contact_number: p.contact_number || "",
         salary: p.salary?.toString() || "",
